@@ -940,6 +940,7 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 | Evaluating Sakana's AI Scientist | 独立评估 AI Scientist 的可靠性 | [原始入口](https://arxiv.org/abs/2502.14297) |
 | PaperBench | PaperBench：评测研究复现结果/代码 | [原始入口](https://arxiv.org/abs/2504.01848) |
 | MLE-bench | MLE-bench：评测 ML 任务代码与成绩 | [原始入口](https://arxiv.org/abs/2410.07095) |
+| Can Coding Agents Sustain Continual Evolution without Forgetting? | 持续跨任务演化的遗忘评测；实验中改写 Mini-SWE-Agent 的提示词、控制流和工具层；DeepSeek-V4-Flash-0731 同时负责任务执行与 harness 演化，未更新模型权重。论文报告 Meta-Harness 从 SWE-bench 演化到 FeatureBench 后，SWE-bench pass rate 从 94% 降到 32%（5 轮）；这是遗忘诊断与评测资源，不是防遗忘方法，也不保证无回归。 | [论文](https://arxiv.org/abs/2611.03219) · [固定提交 README](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/README.md) · [AHE 演化循环](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/agentic-harness-engineering/evolve.py) · [跨数据集配置](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/agentic-harness-engineering/configs/experiments/swebench-to-featurebench.yaml) · [Meta-Harness 循环](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/meta-harness/reference_examples/mini_swe_harbor/meta_harness.py) |
 | RE-Bench | RE-Bench：评测研究工程任务产物 | [原始入口](https://arxiv.org/abs/2411.15114) |
 | ScienceAgentBench | ScienceAgentBench：评测科学任务脚本与结果 | [原始入口](https://arxiv.org/abs/2410.05080) |
 | CORE-Bench | CORE-Bench：评测计算复现结果 | [原始入口](https://arxiv.org/abs/2409.11363) |
