@@ -43,7 +43,7 @@ Feedback sources, optimization stages, weight training, and evaluation loops are
 
 ## Coverage and review methodology
 
-- Includes **77 method entries and 37 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
+- Includes **78 method entries and 37 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
 - Different methods in the same repository are described separately; repository counts and method counts are distinct.
 - Where an implementation could be located, key functions, edit/write-back locations, training entry points, or candidate-execution code were read at pinned commits. “Source inspection” means checking key static paths, **rather than a complete code audit or experimental reproduction**.
 - Source was only downloaded/read. Projects were not installed, agents were not executed, models were not trained, and performance was not reproduced. A directory, a README claiming open source, or released model weights does not establish that complete training/search code is available.
@@ -141,6 +141,7 @@ The Category column uses exactly the same names as the table above and the detai
 | ScoreFlow | [Model weights and updates coupled with weight training](#weights) | Workflow-generator model weights and generated workflow code | The generator is trained with DPO; this is more than workflow search without weight updates | Key source paths statically inspected |
 | FlowReasoner | [Model weights and updates coupled with weight training](#weights) | A query-level workflow-generator model and its generated workflows | The authors describe SFT and RL updates to the meta-agent; training implementation was not confirmed in the inspected key files | Runtime source inspected; training supported by documentation only |
 | SIA | [Model weights and updates coupled with weight training](#weights) | Harness/target-agent code and optional RL weight-update processes | Harness and weights are separate modes; both need not change in every round | Key source paths statically inspected |
+| G-Skill | [Model weights and updates coupled with weight training](#weights) | Persistent state-transition graphs that derive Task/Step Skills plus RL policy weights | Evolves the skill graph and trains the acting policy with GRPO/GraphGPO | Author source inspected (2026-12-22); no old-task non-regression guarantee |
 | SEAL | [Model weights and updates coupled with weight training](#weights) | Self-generated training data/update configurations and adapted model weights | The inner loop adapts the model; the outer loop learns a self-edit generation policy | Key source paths statically inspected |
 | CycleResearcher | [Model weights and updates coupled with weight training](#weights) | Research-paper generator/reviewer model weights; paper text at runtime | The paper involves training; the inspected public entry point primarily loads models and runs inference | Runtime source inspected; training supported by documentation only |
 | Self-HPO | [Model weights and updates coupled with weight training](#weights) | Runtime mechanisms in agent.py and policy model weights | The same policy proposes harness edits and is then trained with GRPO | Key source paths statically inspected; some task regressions allowed |
@@ -813,6 +814,15 @@ Pinned source: [src/core/benchmark.ts](https://github.com/Tencent/SkillHone/blob
 - **Weight boundary**: Harness and weights are separate modes; both need not change in every round.
 - **Source / material findings**: sia/orchestrator.py selects harness/code or weights/RL mode according to focus; the weights path requires Tinker. Distinguish optimization-target weights from calls to an engineer model.
 - **Evidence status**: Key source paths statically inspected; no experiments were run.
+
+#### G-Skill
+
+[Paper](https://arxiv.org/abs/2611.36935) · [Author project page](https://xmudeeplit.github.io/G-Skill/) · [Author repository](https://github.com/XMUDeepLIT/G-Skill) · [Skill graph, construction and retrieval](https://github.com/XMUDeepLIT/G-Skill/blob/cb31b1c36b1899f5031a0e8b7d7b73b4426b1f6b/recipe/g_skill/step_skill.py) · [Training entry point](https://github.com/XMUDeepLIT/G-Skill/blob/cb31b1c36b1899f5031a0e8b7d7b73b4426b1f6b/recipe/g_skill/main_g_skill.py) · [Skill storage and evaluation design](https://github.com/XMUDeepLIT/G-Skill/blob/cb31b1c36b1899f5031a0e8b7d7b73b4426b1f6b/recipe/g_skill/README.md)
+
+- **Primary modification**: Model weights or updates coupled with weight training. A persistent state-transition graph per task instance accumulates edges across trajectories. Reverse BFS derives a task-level shortest-path Task Skill and state-level Step Skills. Retrieved skills guide later rollouts while the graph and skills continue evolving during training. The implementation lives in `recipe/g_skill`; the repository says the official GraphGPO recipe remains unchanged.
+- **Models and training stage**: The paper evaluates Qwen2.5-3B-Instruct and Qwen3-4B-Instruct-2507. The training entry point initializes `RayPPOTrainer` and calls `fit()`. Experiment scripts configure GRPO or GraphGPO. The modified artifacts include persistent skill graphs and derived skills, as well as the acting policy weights updated by RL. Changes to the task environment are not treated as learned artifacts.
+- **Transfer and regression evidence**: The paper reports results on ALFWorld and WebShop across two model families. ALFWorld evaluation covers 140 valid_seen games across six task families and reports five seeds. WebShop compares methods on the same 64 test slots. Authors report reusable-skill gains, while the evaluation does not impose a continual-update gate that preserves every earlier task score. It cannot establish transfer to uncovered settings or guarantee no regression on old tasks.
+- **Source and result scope**: Paper v1 was submitted on 2026-11-27 and v2 revised on 2026-12-17. The author repository's pinned commit `cb31b1c` updated author information, an ablation table and scripts on 2026-12-18. I statically inspected the listed implementation paths on 2026-12-22 and did not run training or reproduce the experiments.
 
 #### SEAL
 
