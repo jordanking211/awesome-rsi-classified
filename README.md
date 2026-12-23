@@ -43,7 +43,7 @@
 
 ## 覆盖与核查方法
 
-- 收录 **78 个方法条目、37 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
+- 收录 **79 个方法条目、37 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
 - 同一仓库中的不同方法分开说明，仓库数量不与方法数量混算。
 - 对可定位实现，读取固定提交下的关键函数、编辑/写回位置、训练入口或候选执行代码。下文的“源码核查”表示关键静态路径检查，**不是完整代码审计或实验复现**。
 - 只下载/阅读源码，没有安装项目、执行其 agent、训练模型或复现性能。目录存在、README 宣称开源、发布模型权重，都不等于完整训练与搜索源码已公开。
@@ -146,6 +146,7 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 | CycleResearcher | [模型权重或与权重联合的更新](#weights) | 研究论文生成模型/评审模型的权重；运行时论文文本 | 论文涉及训练；公开核查入口主要是模型加载与推理 | 运行源码核查；训练部分仅资料确认 |
 | Self-HPO | [模型权重或与权重联合的更新](#weights) | agent.py 中的运行时机制与策略模型权重 | 同一策略提出 harness 修改，再通过 GRPO 训练 | 关键源码静态核查；允许部分任务退化 |
 | TinyAstral | [模型权重或与权重联合的更新](#weights) | teacher harness 演化后蒸馏 0.8B–4B student | 演化时冻结 Qwen3.8-Flash-Next teacher；随后全参数微调 Qwen3.5 student（视觉塔／对齐器冻结） | 固定提交源码核查 (2026-11-09) |
+| Sage Evolve | [模型权重或与权重联合的更新](#weights) | 训练 checkpoint、实验树与记忆、评测题库和执行策略技能 | 执行模型经 SFT 后训练；评测侧依据黑盒汇总反馈独立扩展 | 作者源码静态核查 (2026-12-23)；跨版收益不构成逐任务零退化保证 |
 | The AI Scientist-v2 | [研究产物、实验代码与合成数据](#research) | 实验实现代码、实验树节点、结果与论文产物 | 实验中可能训练研究对象，不等于训练 scientist agent | 关键源码静态核查 |
 | Dolphin | [研究产物、实验代码与合成数据](#research) | 研究想法、实验实现、反馈记录 | 实验模型训练与 Dolphin agent 自身训练分开 | 关键源码静态核查 |
 | NovelSeek / InternAgent | [研究产物、实验代码与合成数据](#research) | 研究计划、实验代码、历史 idea/经验 | 实验任务可能训练模型，不能推断基础 agent 每轮微调 | 关键源码静态核查 |
@@ -823,6 +824,15 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 - **模型与训练阶段**：论文评估 Qwen2.5-3B-Instruct 与 Qwen3-4B-Instruct-2507。训练入口初始化 `RayPPOTrainer` 并调用 `fit()`，实验脚本配置 GRPO 或 GraphGPO。修改对象包括可持久化技能图及其派生技能，也包括由 RL 更新的执行策略权重；没有把任务环境代码的变化当成学习产物。
 - **泛化与回归证据**：论文在 ALFWorld 与 WebShop、两个模型家族上报告结果。ALFWorld 覆盖 valid_seen 的 140 个游戏和六个任务族，并报告五个随机种子；WebShop 对相同 64 个测试槽比较各方法。作者报告技能可复用收益，但评测主要针对既定基准切分，没有持续改进时逐项保留此前全部任务成绩的接纳门禁，也不能证明未覆盖场景必然迁移或旧任务不退化。
 - **源码与结果边界**：论文 v1 于 2026-11-27 提交，v2 于 2026-12-17 修订；作者仓库固定提交 `cb31b1c` 于 2026-12-18 更新作者信息、消融表和脚本。本次 2026-12-22 静态检查上述关键实现，未运行训练或复现实验。
+
+#### Sage Evolve
+
+[论文](https://arxiv.org/abs/2612.24800) · [作者仓库](https://github.com/InternLM/Sage-Evolve) · [项目页](https://sage-evolve.github.io/) · [七阶段演化流程](https://github.com/InternLM/Sage-Evolve/blob/0a5c9e3b78d52dbdbf1088b9fefb8c427675553f/skills/sage-evolve-pipeline/SKILL.md) · [实验记忆技能](https://github.com/InternLM/Sage-Evolve/blob/0a5c9e3b78d52dbdbf1088b9fefb8c427675553f/skills/experiment-memory/SKILL.md) · [实验记录脚本](https://github.com/InternLM/Sage-Evolve/blob/0a5c9e3b78d52dbdbf1088b9fefb8c427675553f/skills/experiment-memory/scripts/record_experiment.py) · [训练执行器](https://github.com/InternLM/Sage-Evolve/blob/0a5c9e3b78d52dbdbf1088b9fefb8c427675553f/skills/oss-sft-runner/SKILL.md) · [AReaL SFT 入口](https://github.com/InternLM/Sage-Evolve/blob/0a5c9e3b78d52dbdbf1088b9fefb8c427675553f/skills/oss-sft-runner/scripts/train_areal_sft.py)
+
+- **主要修改对象**：模型权重或与权重联合的更新。系统依据评测诊断安排受控数据与训练实验，用五种训练框架之一执行 SFT，并评估新 checkpoint。实验树记录假设、训练配方、受保护指标、结果和回滚理由；跨轮次将经验整理成可复用的实验策略技能，并改进执行工作流。
+- **训练与评测边界**：论文报告对 35B 参数、约 3B 激活的 MoE 模型进行后训练，产物名为 Sage-Evolve-35B-A3B。训练对象是任务执行模型。Sage Atlas 通过黑盒方式生成和维护动态评测题库，训练侧只收到能力单元汇总与诊断，题目和评分细节保持隔离。它也支持 Claude Code、Codex、OpenCode 和 DeepSeek 等外部 CLI harness，不能据此推断训练了这些 CLI 模型。
+- **泛化与回归证据**：论文报告跨版本收益，并称更换评测题后优势仍保留；固定公开基准同时作为稳定锚点。它为持续后训练提供独立扩展评测面的机制。论文没有证明所有旧任务逐项不退化，黑盒分数也取决于生成题质量和覆盖范围。
+- **源码与时间核查**：论文于 2026-12-15 提交。作者仓库固定提交 `0a5c9e3` 于 2026-12-16 更新论文发布信息和框架图。本次静态核查三项技能流程说明；未执行训练、评测或复现论文结果。README 与论文对公开基准数量的统计口径不同，本条不复述数量。
 
 #### SEAL
 
