@@ -43,7 +43,7 @@
 
 ## 覆盖与核查方法
 
-- 收录 **79 个方法条目、37 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
+- 收录 **79 个方法条目、38 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
 - 同一仓库中的不同方法分开说明，仓库数量不与方法数量混算。
 - 对可定位实现，读取固定提交下的关键函数、编辑/写回位置、训练入口或候选执行代码。下文的“源码核查”表示关键静态路径检查，**不是完整代码审计或实验复现**。
 - 只下载/阅读源码，没有安装项目、执行其 agent、训练模型或复现性能。目录存在、README 宣称开源、发布模型权重，都不等于完整训练与搜索源码已公开。
@@ -956,7 +956,7 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 
 这些资源用于提供评测反馈、理论背景和风险分析。理论、综述和基准没有自主编辑 agent 的对象；验证器训练则有权重变化，但它通常作为外部反馈组件。
 
-下表主要依据原始摘要/官方资料区分用途；**未逐个核查评测框架或背景实验的完整源码**。不能把这部分理解成已验证的可运行 RSI 项目。
+下表主要依据原始摘要/官方资料区分用途；**评测与背景条目不代表完整实现均已核查**；对 RSI-Exam 本次仅检查固定提交的 README 与网络策略文档，未审计评分器和全部任务源码，也未运行基准。不能把这部分理解成已验证的可运行 RSI 项目。
 
 | 条目 | 实际修改／作用 | 资料入口与核查边界 |
 | --- | --- | --- |
@@ -971,6 +971,7 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 | PaperBench | PaperBench：评测研究复现结果/代码 | [原始入口](https://arxiv.org/abs/2504.01848) |
 | MLE-bench | MLE-bench：评测 ML 任务代码与成绩 | [原始入口](https://arxiv.org/abs/2410.07095) |
 | Can Coding Agents Sustain Continual Evolution without Forgetting? | 持续跨任务演化的遗忘评测；实验中改写 Mini-SWE-Agent 的提示词、控制流和工具层；DeepSeek-V4-Flash-0731 同时负责任务执行与 harness 演化，未更新模型权重。论文报告 Meta-Harness 从 SWE-bench 演化到 FeatureBench 后，SWE-bench pass rate 从 94% 降到 32%（5 轮）；这是遗忘诊断与评测资源，不是防遗忘方法，也不保证无回归。 | [论文](https://arxiv.org/abs/2611.03219) · [固定提交 README](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/README.md) · [AHE 演化循环](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/agentic-harness-engineering/evolve.py) · [跨数据集配置](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/agentic-harness-engineering/configs/experiments/swebench-to-featurebench.yaml) · [Meta-Harness 循环](https://github.com/THU-Agent/continual-harness-evolution/blob/bb84e4a68fe0b51d7420ef4413c5061f4f074c04/meta-harness/reference_examples/mini_swe_harbor/meta_harness.py) |
+| RSI-Exam 1.0 | 80 个人工研究任务，改进轮次只见公开输入，独立验证器对隐藏输入执行一次；评估方法产物的跨输入泛化，不修改或训练被测模型。作者报告 19 个模型–harness 系统、1,520 次 rollout，所有系统隐藏集分数都低于可见集；此处转述论文/官方仓库，未独立复跑。公开 35 项、另 45 项私有。仅核查固定提交 README 与网络策略文档，评分器和完整任务源码未审计。 | [论文](https://arxiv.org/abs/2612.12838) · [作者仓库](https://github.com/aiming-lab/RSI-Exam) · [固定提交 README](https://github.com/aiming-lab/RSI-Exam/blob/f3b92fa9c95e8351a91b5ad0799ce1d2859ba444/README.md) · [网络策略与验证阶段](https://github.com/aiming-lab/RSI-Exam/blob/f3b92fa9c95e8351a91b5ad0799ce1d2859ba444/docs/network-policy.md) |
 | RE-Bench | RE-Bench：评测研究工程任务产物 | [原始入口](https://arxiv.org/abs/2411.15114) |
 | ScienceAgentBench | ScienceAgentBench：评测科学任务脚本与结果 | [原始入口](https://arxiv.org/abs/2410.05080) |
 | CORE-Bench | CORE-Bench：评测计算复现结果 | [原始入口](https://arxiv.org/abs/2409.11363) |
