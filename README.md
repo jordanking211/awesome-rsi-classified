@@ -43,7 +43,7 @@
 
 ## 覆盖与核查方法
 
-- 收录 **79 个方法条目、38 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
+- 收录 **80 个方法条目、38 个评测与背景条目**，另列 **22 个相关方法与 2 篇实践文章**。
 - 同一仓库中的不同方法分开说明，仓库数量不与方法数量混算。
 - 对可定位实现，读取固定提交下的关键函数、编辑/写回位置、训练入口或候选执行代码。下文的“源码核查”表示关键静态路径检查，**不是完整代码审计或实验复现**。
 - 只下载/阅读源码，没有安装项目、执行其 agent、训练模型或复现性能。目录存在、README 宣称开源、发布模型权重，都不等于完整训练与搜索源码已公开。
@@ -83,6 +83,7 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 | MIPROv2 | [提示词、指令与示例](#prompt) | 多模块指令和 few-shot 示例的组合 | 核查版本进行候选与贝叶斯搜索，不训练任务 LLM | 关键源码静态核查 |
 | TextGrad | [提示词、指令与示例](#prompt) | requires_grad 的文本 Variable，例如提示词、答案或代码字符串 | textual gradient 不等于 LLM 权重梯度 | 关键源码静态核查 |
 | GEPA | [提示词、指令与示例](#prompt) | 候选字典中的文本组件；适配器可将其解释为提示词、skill、代码等 | 反思搜索核心不做任务 LLM 的梯度更新 | 关键源码静态核查 |
+| Siwah | [提示词、指令与示例](#prompt) | 自动候选可改提示词、工具指导、技能、配置等 harness 数据；另有接收外部补丁的核心源码门禁 | 使用配置的模型推理生成候选，未发现该路径训练模型权重 | 作者源码静态核查；未运行评测 |
 | Reflexion | [上下文、经验与流程记忆](#memory) | 反思文本、回合经验上下文 | 所核查路径使用 LLM 推理，不做目标模型训练 | 关键源码静态核查 |
 | ExpeL | [上下文、经验与流程记忆](#memory) | 经验规则、历史轨迹与检索示例 | 经验学习路径不更新目标 LLM 权重 | 关键源码静态核查 |
 | Dynamic Cheatsheet | [上下文、经验与流程记忆](#memory) | 动态 cheatsheet 文本 | 测试时更新文本记忆，不等于微调 | 关键源码静态核查 |
@@ -243,6 +244,14 @@ RSI 在此指 Recursive Self-Improvement。提示词优化、技能积累、自�
 - **权重边界**：反思搜索核心不做任务 LLM 的梯度更新。
 - **源码／资料发现**：ReflectiveMutationProposer 建立反思数据并调用 propose_new_texts/custom proposer。实际可编辑对象由 adapter 定义。
 - **证据状态**：关键源码静态核查；未运行实验。
+
+#### Siwah
+
+[作者仓库](https://github.com/zidanmubarak/siwah) · [演化说明](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/docs/EVOLUTION.md) · [候选生成](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/adapt/proposer.py) · [演化循环](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/evolution.py) · [门禁](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/gate.py) · [核心补丁门禁](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/level2.py)
+
+- **主要修改**：模型提出 Level 0/1 的 harness 文件内容，允许范围包括提示词、工具指导、技能、配置等。Level 2 可接收外部提供的核心代码补丁，需经过隔离工作树与检查。此路径不能证明模型自主生成核心补丁。
+- **权重边界**：候选生成使用配置的模型推理，核查路径未训练模型权重。固定提交为 1.7.0 发布版本。
+- **泛化与回归**：门禁比较 golden 集通过率，提供 heldout 指标时检查容忍范围内的非劣性，并检查成本和增益。守护进程的 Level 0/1 canary 可在指标超阈值时回滚，headless 与 Level 2 不进入该监控。聚合门禁允许部分任务退化。未运行实验，未验证跨场景收益或逐任务不退化。
 
 <a id="memory"></a>
 

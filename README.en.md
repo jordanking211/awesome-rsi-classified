@@ -43,7 +43,7 @@ Feedback sources, optimization stages, weight training, and evaluation loops are
 
 ## Coverage and review methodology
 
-- Includes **79 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
+- Includes **80 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
 - Different methods in the same repository are described separately; repository counts and method counts are distinct.
 - Where an implementation could be located, key functions, edit/write-back locations, training entry points, or candidate-execution code were read at pinned commits. “Source inspection” means checking key static paths, **rather than a complete code audit or experimental reproduction**.
 - Source was only downloaded/read. Projects were not installed, agents were not executed, models were not trained, and performance was not reproduced. A directory, a README claiming open source, or released model weights does not establish that complete training/search code is available.
@@ -83,6 +83,7 @@ The Category column uses exactly the same names as the table above and the detai
 | MIPROv2 | [Prompts, instructions, and examples](#prompt) | Combinations of multi-module instructions and few-shot examples | The inspected version searches candidates with Bayesian optimization without training the task LLM | Key source paths statically inspected |
 | TextGrad | [Prompts, instructions, and examples](#prompt) | Text Variables with requires_grad, such as prompts, answers, or code strings | Textual gradients are distinct from LLM weight gradients | Key source paths statically inspected |
 | GEPA | [Prompts, instructions, and examples](#prompt) | Text components in candidate dictionaries; adapters can interpret them as prompts, skills, code, etc. | The reflective-search core does not perform gradient updates to the task LLM | Key source paths statically inspected |
+| Siwah | [Prompts, instructions, and examples](#prompt) | Automatic candidates can edit prompts, tool guidance, skills, configuration and other harness data. A separate gate accepts externally supplied core-code patches | The configured model proposes candidates by inference. No weight training found in this path | Author source statically inspected; evaluation not run |
 | Reflexion | [Context, experience, and procedural memory](#memory) | Reflection text and episodic experience context | The inspected path uses LLM inference without training the target model | Key source paths statically inspected |
 | ExpeL | [Context, experience, and procedural memory](#memory) | Experience rules, historical trajectories, and retrieved examples | The experience-learning path does not update target LLM weights | Key source paths statically inspected |
 | Dynamic Cheatsheet | [Context, experience, and procedural memory](#memory) | Dynamic cheatsheet text | Test-time text-memory updates are distinct from fine-tuning | Key source paths statically inspected |
@@ -243,6 +244,14 @@ The Category column uses exactly the same names as the table above and the detai
 - **Weight boundary**: The reflective-search core does not perform gradient updates to the task LLM.
 - **Source / material findings**: ReflectiveMutationProposer builds reflection data and calls propose_new_texts or a custom proposer. The adapter defines the actual editable objects.
 - **Evidence status**: Key source paths statically inspected; no experiments were run.
+
+#### Siwah
+
+[Author repository](https://github.com/zidanmubarak/siwah) · [Evolution guide](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/docs/EVOLUTION.md) · [Candidate generation](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/adapt/proposer.py) · [Evolution loop](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/evolution.py) · [Gate](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/gate.py) · [Core patch gate](https://github.com/zidanmubarak/siwah/blob/960b5fa424ce29fa56bd44dcc009308833335f23/src/siwah/kernel/level2.py)
+
+- **Primary modification**: The model proposes Level 0/1 harness file contents, including prompts, tool guidance, skills and configuration. Level 2 accepts externally supplied core-code patches and checks them in an isolated worktree. This path does not establish autonomous generation of core patches.
+- **Weight boundary**: Candidate generation uses inference with the configured model. No weight training was found in the inspected path. The pinned commit is the 1.7.0 release.
+- **Generalization and regression**: The gate compares golden-suite pass rates, checks heldout noninferiority when metrics are supplied, and checks cost and gain. Daemon Level 0/1 canaries can roll back on threshold breaches. Headless runs and Level 2 do not feed that monitor. Aggregate gates can allow individual task regressions. No experiments were run to verify cross-scenario gains or per-task nonregression.
 
 <a id="memory"></a>
 
