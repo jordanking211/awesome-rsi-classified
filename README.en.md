@@ -43,7 +43,7 @@ Feedback sources, optimization stages, weight training, and evaluation loops are
 
 ## Coverage and review methodology
 
-- Includes **80 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
+- Includes **81 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
 - Different methods in the same repository are described separately; repository counts and method counts are distinct.
 - Where an implementation could be located, key functions, edit/write-back locations, training entry points, or candidate-execution code were read at pinned commits. “Source inspection” means checking key static paths, **rather than a complete code audit or experimental reproduction**.
 - Source was only downloaded/read. Projects were not installed, agents were not executed, models were not trained, and performance was not reproduced. A directory, a README claiming open source, or released model weights does not establish that complete training/search code is available.
@@ -110,6 +110,7 @@ The Category column uses exactly the same names as the table above and the detai
 | SkillOpt | [Skill files, executable skills, and tool libraries](#skills) | Bounded edits to one skill document; best version saved | Executor and optimizer weights stay fixed | Author code inspected; aggregate validation gate |
 | Hermit (ASPIRE adapter) | [Skill files, executable skills, and tool libraries](#skills) | Markdown entries in a shared robot skill library, revised by an Evolver and verifier | Third-party ASPIRE adaptation; example uses Codex/GLM 5.3 Flash inference, with no model-weight training | Pinned source statically inspected; experiments not reproduced |
 | Hermes Agent | [Skill files, executable skills, and tool libraries](#skills) | Agent-created/edited SKILL.md and supporting files; curator tracks usage, lifecycle states, and recoverable archives | Inference with the user-configured model; no weight training in the skill-learning/curator path | Official source statically inspected (v0.23.1); no functional regression experiments |
+| yoyo-evolve | [Skill files, executable skills, and tool libraries](#skills) | Revision, creation and retirement of agent-authored SKILL.md files and skill journal | Model inference edits files. No weight training found | Author source statically inspected; experiments not run |
 | ADAS / Meta Agent Search | [Workflows, module composition, and graph/controller parameters](#workflow) | Implementation code for a new agent's forward() method | The inspected Meta Agent Search uses fixed models to generate code | Key source paths statically inspected |
 | AFlow | [Workflows, module composition, and graph/controller parameters](#workflow) | Workflow graph.py and node prompts | Workflow search does not fine-tune the target LLM | Key source paths statically inspected |
 | GPTSwarm | [Workflows, module composition, and graph/controller parameters](#workflow) | Node prompts and edge-connection probabilities/graph parameters | Graph-structure parameters receive gradient updates; these are distinct from base LLM weights | Key source paths statically inspected |
@@ -511,6 +512,14 @@ Pinned source: [src/core/benchmark.ts](https://github.com/Tencent/SkillHone/blob
 - **Model and evaluation boundary**: The user-configured LLM and optional review model use inference to create or curate skills; the inspected paths do not train their weights. The code provides format linting, activity rules, and backup/rollback, but no executable behavior tests or old-task score gate for skill changes. Recoverable archives and approval are not substitutes for regression testing.
 - **Source, timing, and inspection scope**: Pinned official version v0.23.1, released 2026-11-09; `agent/curator.py` also received substantive curator changes on 2026-11-08. Inspected key skill-write, lifecycle, and backup paths. The agent was not run and no results were reproduced; other product features are not classified by this entry.
 - **Evidence status**: Official implementation key source paths statically inspected; no skill-effectiveness or regression experiments.
+
+#### yoyo-evolve
+
+[Author repository](https://github.com/yologdev/yoyo-evolve) · [Skill evolution script](https://github.com/yologdev/yoyo-evolve/blob/cbec050cfab6077764e39a96be5eb77284f5de50/scripts/skill_evolve.sh) · [Skill evolution rules](https://github.com/yologdev/yoyo-evolve/blob/cbec050cfab6077764e39a96be5eb77284f5de50/skills/skill-evolve/SKILL.md)
+
+- **Primary modification**: The model uses skill journals, learning records and session journals to revise, create or retire skills. The script checks changed paths and skill provenance. Core and third-party skills are protected.
+- **Weight boundary**: Inference edits skill files. No weight training was found in the inspected path.
+- **Generalization and regression**: The default trigger requires five sessions and a 24-hour cooldown. The script includes build and test checks and reverts out-of-scope changes. Code tests do not establish old-task performance retention. No experiments were run or cross-task gains verified.
 
 <a id="workflow"></a>
 
