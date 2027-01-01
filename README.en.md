@@ -43,7 +43,7 @@ Feedback sources, optimization stages, weight training, and evaluation loops are
 
 ## Coverage and review methodology
 
-- Includes **81 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
+- Includes **83 method entries and 38 evaluation/background entries**, plus **22 related methods and 2 practical articles**.
 - Different methods in the same repository are described separately; repository counts and method counts are distinct.
 - Where an implementation could be located, key functions, edit/write-back locations, training entry points, or candidate-execution code were read at pinned commits. “Source inspection” means checking key static paths, **rather than a complete code audit or experimental reproduction**.
 - Source was only downloaded/read. Projects were not installed, agents were not executed, models were not trained, and performance was not reproduced. A directory, a README claiming open source, or released model weights does not establish that complete training/search code is available.
@@ -96,6 +96,7 @@ The Category column uses exactly the same names as the table above and the detai
 | Alita | [Skill files, executable skills, and tool libraries](#skills) | Dynamic MCP tool code and a reusable tool library described in the paper | Paper-level mechanism classification; implementation unconfirmed | Paper/documentation; core source unverified |
 | ALTK-Evolve | [Context, experience, and procedural memory](#memory) | Trajectory-derived guideline memory, consolidation and task-based retrieval | No model weight training in inspected path | Key source paths inspected; no per-task non-regression guarantee |
 | S-Code | [Context, experience, and procedural memory](#memory) | Experiences distilled from checks that pass after edits; optional shared Skills | Fixed models and agent code; approval or evaluation controls retrieval | Author integration branches statically inspected; limited regression gate |
+| MixUA | [Context, experience, and procedural memory](#memory) | Lessons distilled from user-agent trajectories, each stored under a user-agent pair, user, agent, or global scope | The paper updates memory without retraining the base LLM; no author implementation is public yet | Paper/documentation; core source unverified |
 | Voyager | [Skill files, executable skills, and tool libraries](#skills) | Executable JavaScript skills, skill descriptions, and a retrieval library | The skill-accumulation path does not fine-tune the LLM | Key source paths statically inspected |
 | SkillWeaver | [Skill files, executable skills, and tool libraries](#skills) | Python/API skill functions for web interaction and a knowledge base | The inspected exploration/storage path generates code through inference | Key source paths statically inspected |
 | CORAL | [Skill files, executable skills, and tool libraries](#skills) | Research-attempt code, shared notes, and reusable skill directories | Inspected skill sharing does not imply LLM weight updates | Key source paths statically inspected |
@@ -347,6 +348,15 @@ The Category column uses exactly the same names as the table above and the detai
 - **Implementation and weight boundary**: Inspected pinned commits of the `alex/self-evolve-auto-promotion-integration` and `alex/population-skill-shop-integration` branches; this does not establish that the default branch contains the features. Distillation uses model inference and retrieval treats the lesson as untrusted context. The inspected paths do not train the acting or distillation model or rewrite agent source.
 - **Regression and transfer**: The gate checks completeness, aggregate passes, severe per-task regression and a poisoning probe. Shared skills also require at least two evaluators other than the publisher. The gate relies on submitted evaluation evidence; manual approval is also available for experiences. The paper reports gains on recurring tasks and smaller gains on adapted tasks; two of three skills were verified and one was held back by the per-task rule. Finite samples and an aggregate tolerance cannot guarantee no regression on all old tasks.
 - **Scope**: The paper was submitted on 2026-12-04. The author branches above were statically inspected on 2026-12-18; their commits predate the paper submission. No experiments were run or results reproduced, and the entire repository was not audited.
+
+#### MixUA
+
+[Paper / original description](https://arxiv.org/abs/2611.10439)
+
+- **Primary modification**: Lessons distilled from user-agent trajectories, each stored under a user-agent pair, user, agent, or global scope.
+- **Weight boundary**: The paper updates memory without retraining the base LLM; no author implementation is public yet.
+- **Source / material findings**: The paper distills independent user-agent trajectories into lessons and picks each lesson's scope by whom it benefits and what it may disclose. This is a paper-level classification, without a source-verification claim.
+- **Evidence status**: Paper/documentation; core source unverified; no experiments were run.
 
 <a id="skills"></a>
 
